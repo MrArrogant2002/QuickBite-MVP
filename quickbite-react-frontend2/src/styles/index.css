@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* custom */
+:root{ --accent: #111827; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.card-shadow { box-shadow: 0 6px 18px rgba(16,24,40,0.06); }

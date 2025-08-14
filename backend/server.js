@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import { nanoid } from "nanoid";
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 5000;
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -126,18 +126,24 @@ app.get("/api/vendors/:id", (req, res) => {
   res.json(vendor);
 });
 
+let lastOrderId = 0; // keep this at the top of your file, outside the endpoint
+
 // Orders
 app.post("/api/orders", (req, res) => {
   const { userId, vendorId, items } = req.body || {};
-  if(!vendorId || !items || !Array.isArray(items) || items.length===0){
+  if(!vendorId || !items || !Array.isArray(items) || items.length === 0){
     return res.status(400).json({ error: "vendorId and items[] required" });
   }
+
   const total = calcTotal(vendorId, items);
-  if(total<=0){
+  if(total <= 0){
     return res.status(400).json({ error: "invalid items" });
   }
+
+  lastOrderId += 1; // increment numeric ID for each order
+
   const order = {
-    id: nanoid(),
+    id: lastOrderId,       // numeric ID instead of nanoid
     userId: userId || null,
     vendorId,
     items,
@@ -145,9 +151,11 @@ app.post("/api/orders", (req, res) => {
     status: "PLACED",
     createdAt: new Date().toISOString()
   };
+
   orders.push(order);
   res.status(201).json(order);
 });
+
 
 app.get("/api/orders/:id", (req, res) => {
   const order = orders.find(o=>o.id===req.params.id);
